@@ -61,7 +61,7 @@ async function main() {
       { english: 'Sleep', indonesian: 'Tidur', example: 'I need to sleep early tonight.' },
       { english: 'Work', indonesian: 'Kerja', example: 'She goes to work by bus.' },
       { english: 'Cook', indonesian: 'Masak', example: 'My mother cooks dinner every day.' },
-      { english: 'Clean', indonesian: 'Bersih', example: 'Please clean your room.' },
+      { english: 'Clean', indonesian: 'Bersihkan', example: 'Please clean your room.' },
     ],
     business: [
       { english: 'Meeting', indonesian: 'Rapat', example: 'We have a meeting at 10 AM.' },
@@ -96,7 +96,7 @@ async function main() {
       { english: 'Doctor', indonesian: 'Dokter', example: 'I visited the doctor yesterday.' },
       { english: 'Healthy', indonesian: 'Sehat', example: 'Eat healthy food every day.' },
       { english: 'Medicine', indonesian: 'Obat', example: 'Take your medicine on time.' },
-      { english: 'Sleep', indonesian: 'Tidur', example: 'Good sleep is important for health.' },
+      { english: 'Vitamin', indonesian: 'Vitamin', example: 'Take your vitamins every morning.' },
     ],
     sports: [
       { english: 'Football', indonesian: 'Sepak bola', example: 'Football is a popular sport.' },
