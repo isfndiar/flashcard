@@ -16,10 +16,15 @@ export default function StudyPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    getCardsByCategory(slug).then((c) => {
-      setCards(c)
-      setLoading(false)
-    })
+    getCardsByCategory(slug)
+      .then((c) => {
+        setCards(c)
+        setLoading(false)
+      })
+      .catch(() => {
+        setCards([])
+        setLoading(false)
+      })
   }, [slug])
 
   const prev = useCallback(() => setIndex((i) => Math.max(0, i - 1)), [])
@@ -68,7 +73,7 @@ export default function StudyPage() {
         </Button>
       </div>
 
-      <Flashcard card={cards[index]} />
+      <Flashcard key={cards[index].id} card={cards[index]} />
 
       <div className="flex items-center gap-4">
         <Button
