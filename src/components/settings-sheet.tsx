@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import {
   Sheet,
   SheetContent,
@@ -9,13 +9,41 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Settings } from "lucide-react"
+import { getSettings, updateSettings } from "@/actions/flashcard"
 
 export function SettingsSheet() {
   const [open, setOpen] = useState(false)
+  const [apiBase, setApiBase] = useState("")
+  const [modelName, setModelName] = useState("")
+  const [saving, setSaving] = useState(false)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (open) {
+      getSettings().then((settings) => {
+        setApiBase(settings.apiBase)
+        setModelName(settings.modelName)
+        setLoading(false)
+      })
+    }
+  }, [open])
+
+  async function handleSave() {
+    setSaving(true)
+    await updateSettings(apiBase, modelName)
+    setSaving(false)
+    setOpen(false)
+  }
+
+  function handleOpenChange(value: boolean) {
+    setOpen(value)
+    if (!value) setLoading(true)
+  }
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetTrigger asChild>
         <Button variant="outline" size="icon">
           <Settings className="size-4" />
@@ -25,10 +53,32 @@ export function SettingsSheet() {
         <SheetHeader>
           <SheetTitle>Settings</SheetTitle>
         </SheetHeader>
-        <div className="p-4">
-          <p className="text-sm text-muted-foreground">
-            Settings will be configured here.
-          </p>
+        <div className="p-4 space-y-4">
+          {loading ? (
+            <p className="text-sm text-muted-foreground">Loading...</p>
+          ) : (
+            <>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">API Base URL</label>
+                <Input
+                  value={apiBase}
+                  onChange={(e) => setApiBase(e.target.value)}
+                  placeholder="http://localhost:20128/v1"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Model Name</label>
+                <Input
+                  value={modelName}
+                  onChange={(e) => setModelName(e.target.value)}
+                  placeholder="orca/orcarouter/auto"
+                />
+              </div>
+              <Button onClick={handleSave} disabled={saving} className="w-full">
+                {saving ? "Saving..." : "Save"}
+              </Button>
+            </>
+          )}
         </div>
       </SheetContent>
     </Sheet>
