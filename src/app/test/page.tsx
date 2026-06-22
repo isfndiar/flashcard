@@ -36,6 +36,7 @@ export default function TestPage() {
   const [started, setStarted] = useState(false)
   const [loadingCategories, setLoadingCategories] = useState(true)
   const [remaining, setRemaining] = useState(0)
+  const [completed, setCompleted] = useState(false)
 
   useEffect(() => {
     getCategories()
@@ -70,33 +71,40 @@ export default function TestPage() {
       setIndex(0)
       setFlipped(false)
       setStarted(true)
+      setCompleted(false)
     } finally {
       setLoading(false)
     }
   }
 
   const handleRemember = useCallback(() => {
-    setQueue((prev) => {
-      const next = prev.slice(1)
-      setRemaining(next.length)
-      if (next.length === 0) {
-        setStarted(false)
-      }
-      return next
-    })
-    setFlipped(false)
+    setFlipped(true)
+    setTimeout(() => {
+      setQueue((prev) => {
+        const next = prev.slice(1)
+        setRemaining(next.length)
+        if (next.length === 0) {
+          setCompleted(true)
+        }
+        return next
+      })
+      setFlipped(false)
+    }, 700)
   }, [])
 
   const handleDontKnow = useCallback(() => {
-    setQueue((prev) => {
-      if (prev.length === 0) return prev
-      const current = prev[0]
-      const next = prev.slice(1)
-      next.push(current)
-      setRemaining(next.length)
-      return next
-    })
-    setFlipped(false)
+    setFlipped(true)
+    setTimeout(() => {
+      setQueue((prev) => {
+        if (prev.length === 0) return prev
+        const current = prev[0]
+        const next = prev.slice(1)
+        next.push(current)
+        setRemaining(next.length)
+        return next
+      })
+      setFlipped(false)
+    }, 700)
   }, [])
 
   if (!started && loading) {
@@ -111,7 +119,7 @@ export default function TestPage() {
     )
   }
 
-  if (!started && queue.length === 0 && remaining === 0) {
+  if (completed) {
     return (
       <div className="container mx-auto max-w-md py-12 px-4 flex flex-col items-center gap-6">
         <Button variant="ghost" onClick={() => router.push('/')}>

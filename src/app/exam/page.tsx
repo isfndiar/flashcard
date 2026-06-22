@@ -82,15 +82,21 @@ export default function ExamPage() {
   }
 
   const handleKnow = useCallback(() => {
-    setCorrect((c) => c + 1)
-    setFlipped(false)
-    setIndex((i) => i + 1)
+    setFlipped(true)
+    setTimeout(() => {
+      setCorrect((c) => c + 1)
+      setFlipped(false)
+      setIndex((i) => i + 1)
+    }, 700)
   }, [])
 
   const handleDontKnow = useCallback(() => {
-    setWrong((w) => w + 1)
-    setFlipped(false)
-    setIndex((i) => i + 1)
+    setFlipped(true)
+    setTimeout(() => {
+      setWrong((w) => w + 1)
+      setFlipped(false)
+      setIndex((i) => i + 1)
+    }, 700)
   }, [])
 
   useEffect(() => {
