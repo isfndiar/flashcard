@@ -21,7 +21,9 @@ model Flashcard {
   indonesian  String
   example     String?
   categoryId  Int
-  category    Category @relation(fields: [categoryId], references: [id])
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
 }
 
 model Settings {
