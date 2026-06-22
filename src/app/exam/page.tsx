@@ -32,6 +32,7 @@ export default function ExamPage() {
   const [queue, setQueue] = useState<FlashcardType[]>([])
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
+  const [animating, setAnimating] = useState(false)
   const [loading, setLoading] = useState(false)
   const [started, setStarted] = useState(false)
   const [loadingCategories, setLoadingCategories] = useState(true)
@@ -82,22 +83,32 @@ export default function ExamPage() {
   }
 
   const handleKnow = useCallback(() => {
+    if (animating) return
+    setAnimating(true)
     setFlipped(true)
     setTimeout(() => {
-      setCorrect((c) => c + 1)
       setFlipped(false)
-      setIndex((i) => i + 1)
+      setTimeout(() => {
+        setCorrect((c) => c + 1)
+        setIndex((i) => i + 1)
+        setAnimating(false)
+      }, 500)
     }, 700)
-  }, [])
+  }, [animating])
 
   const handleDontKnow = useCallback(() => {
+    if (animating) return
+    setAnimating(true)
     setFlipped(true)
     setTimeout(() => {
-      setWrong((w) => w + 1)
       setFlipped(false)
-      setIndex((i) => i + 1)
+      setTimeout(() => {
+        setWrong((w) => w + 1)
+        setIndex((i) => i + 1)
+        setAnimating(false)
+      }, 500)
     }, 700)
-  }, [])
+  }, [animating])
 
   useEffect(() => {
     if (started && index >= total && total > 0) {

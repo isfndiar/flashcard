@@ -32,6 +32,7 @@ export default function TestPage() {
   const [queue, setQueue] = useState<FlashcardType[]>([])
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
+  const [animating, setAnimating] = useState(false)
   const [loading, setLoading] = useState(false)
   const [started, setStarted] = useState(false)
   const [loadingCategories, setLoadingCategories] = useState(true)
@@ -78,34 +79,44 @@ export default function TestPage() {
   }
 
   const handleRemember = useCallback(() => {
+    if (animating) return
+    setAnimating(true)
     setFlipped(true)
     setTimeout(() => {
-      setQueue((prev) => {
-        const next = prev.slice(1)
-        setRemaining(next.length)
-        if (next.length === 0) {
-          setCompleted(true)
-        }
-        return next
-      })
       setFlipped(false)
+      setTimeout(() => {
+        setQueue((prev) => {
+          const next = prev.slice(1)
+          setRemaining(next.length)
+          if (next.length === 0) {
+            setCompleted(true)
+          }
+          return next
+        })
+        setAnimating(false)
+      }, 500)
     }, 700)
-  }, [])
+  }, [animating])
 
   const handleDontKnow = useCallback(() => {
+    if (animating) return
+    setAnimating(true)
     setFlipped(true)
     setTimeout(() => {
-      setQueue((prev) => {
-        if (prev.length === 0) return prev
-        const current = prev[0]
-        const next = prev.slice(1)
-        next.push(current)
-        setRemaining(next.length)
-        return next
-      })
       setFlipped(false)
+      setTimeout(() => {
+        setQueue((prev) => {
+          if (prev.length === 0) return prev
+          const current = prev[0]
+          const next = prev.slice(1)
+          next.push(current)
+          setRemaining(next.length)
+          return next
+        })
+        setAnimating(false)
+      }, 500)
     }, 700)
-  }, [])
+  }, [animating])
 
   if (!started && loading) {
     return (
