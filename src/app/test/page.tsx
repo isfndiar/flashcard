@@ -38,6 +38,8 @@ export default function TestPage() {
   const [loadingCategories, setLoadingCategories] = useState(true)
   const [remaining, setRemaining] = useState(0)
   const [completed, setCompleted] = useState(false)
+  const [remembered, setRemembered] = useState(0)
+  const [dontKnow, setDontKnow] = useState(0)
 
   useEffect(() => {
     getCategories()
@@ -73,6 +75,8 @@ export default function TestPage() {
       setFlipped(false)
       setStarted(true)
       setCompleted(false)
+      setRemembered(0)
+      setDontKnow(0)
     } finally {
       setLoading(false)
     }
@@ -85,6 +89,7 @@ export default function TestPage() {
     setTimeout(() => {
       setFlipped(false)
       setTimeout(() => {
+        setRemembered((r) => r + 1)
         setQueue((prev) => {
           const next = prev.slice(1)
           setRemaining(next.length)
@@ -105,6 +110,7 @@ export default function TestPage() {
     setTimeout(() => {
       setFlipped(false)
       setTimeout(() => {
+        setDontKnow((d) => d + 1)
         setQueue((prev) => {
           if (prev.length === 0) return prev
           const current = prev[0]
@@ -203,9 +209,11 @@ export default function TestPage() {
           <ArrowLeft className="mr-2 size-4" />
           Back
         </Button>
-        <p className="text-sm text-muted-foreground">
-          {remaining} card{remaining !== 1 ? 's' : ''} remaining
-        </p>
+        <div className="flex items-center gap-4 text-sm">
+          <span className="text-green-500">{remembered} ✓</span>
+          <span className="text-red-500">{dontKnow} ✗</span>
+          <span className="text-muted-foreground">{remaining} left</span>
+        </div>
       </div>
 
       <div

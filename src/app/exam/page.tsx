@@ -247,9 +247,11 @@ export default function ExamPage() {
             <ArrowLeft className="mr-2 size-4" />
             Quit
           </Button>
-          <p className="text-sm text-muted-foreground">
-            {index + 1} / {total}
-          </p>
+          <div className="flex items-center gap-4 text-sm">
+            <span className="text-green-500">{correct} ✓</span>
+            <span className="text-red-500">{wrong} ✗</span>
+            <span className="text-muted-foreground">{index + 1} / {total}</span>
+          </div>
         </div>
         <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
           <div
