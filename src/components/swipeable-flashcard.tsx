@@ -14,7 +14,7 @@ interface SwipeableFlashcardProps {
   disabled?: boolean
 }
 
-const SWIPE_THRESHOLD = 100
+const SWIPE_THRESHOLD = 80
 const ROTATION_FACTOR = 0.15
 
 export function SwipeableFlashcard({
@@ -45,7 +45,7 @@ export function SwipeableFlashcard({
   const swipeOut = useCallback(
     (direction: 'left' | 'right') => {
       if (!cardRef.current) return
-      const xTarget = direction === 'left' ? -400 : 400
+      const xTarget = direction === 'left' ? -window.innerWidth : window.innerWidth
       const rotTarget = direction === 'left' ? -30 : 30
 
       gsap.to(cardRef.current, {
@@ -87,7 +87,8 @@ export function SwipeableFlashcard({
       const dx = e.clientX - startX.current
       currentX.current = dx
       const rotation = dx * ROTATION_FACTOR
-      gsap.set(cardRef.current, { x: dx, rotation })
+      const opacity = Math.max(0.5, 1 - Math.abs(dx) / 300)
+      gsap.set(cardRef.current, { x: dx, rotation, opacity })
     },
     [disabled]
   )
