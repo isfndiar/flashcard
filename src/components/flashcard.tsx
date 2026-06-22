@@ -9,7 +9,7 @@ export function Flashcard({ card }: { card: FlashcardType }) {
 
   return (
     <div
-      className="cursor-pointer"
+      className="w-full max-w-lg cursor-pointer"
       style={{ perspective: 1000 }}
       onClick={() => setFlipped((f) => !f)}
     >
@@ -34,7 +34,7 @@ export function Flashcard({ card }: { card: FlashcardType }) {
           <CardContent className="flex flex-col items-center justify-center gap-3 py-12">
             <p className="text-3xl font-bold">{card.indonesian}</p>
             {card.example && (
-              <p className="text-sm text-muted-foreground text-center max-w-xs">
+              <p className="text-sm text-muted-foreground text-center max-w-md">
                 {card.example}
               </p>
             )}
