@@ -35,12 +35,25 @@ Example format:
   }
 
   const data = await response.json();
-  const content: string = data.choices[0].message.content;
+  const choice = data.choices?.[0];
+  if (!choice?.message?.content) {
+    throw new Error("AI returned empty response");
+  }
+
+  const content: string = choice.message.content;
 
   const cleaned = content
     .replace(/^```(?:json)?\n?/m, "")
     .replace(/\n?```$/m, "")
     .trim();
 
-  return JSON.parse(cleaned) as GeneratedCard[];
+  try {
+    const parsed = JSON.parse(cleaned);
+    if (!Array.isArray(parsed)) {
+      throw new Error("AI response is not an array");
+    }
+    return parsed as GeneratedCard[];
+  } catch {
+    throw new Error(`Failed to parse AI response: ${cleaned.slice(0, 100)}`);
+  }
 }
