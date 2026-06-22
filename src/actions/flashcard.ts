@@ -34,8 +34,8 @@ export async function getSettings(): Promise<Settings> {
   if (!settings) {
     settings = await prisma.settings.create({
       data: {
-        apiBase: 'http://localhost:11434',
-        modelName: 'llama3',
+        apiBase: 'http://localhost:20128/v1',
+        modelName: 'orca/orcarouter/auto',
       },
     })
   }
