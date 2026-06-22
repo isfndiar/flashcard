@@ -3,8 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { getCategories, bulkInsertCards } from '@/actions/flashcard'
-import { generateCards } from '@/lib/ai'
+import { getCategories, generateAndInsertCards } from '@/actions/flashcard'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -48,8 +47,7 @@ export default function GeneratePage() {
 
     setLoading(true)
     try {
-      const cards = await generateCards(category.name, count)
-      const result = await bulkInsertCards(category.id, cards)
+      const result = await generateAndInsertCards(category.id, category.name, count)
       toast.success(`Generated ${result.count} flashcards`)
       router.push('/')
     } catch (err) {

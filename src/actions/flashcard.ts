@@ -1,6 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
+import { generateCards } from '@/lib/ai'
 import { revalidatePath } from 'next/cache'
 import type { Category, Flashcard, Settings, GeneratedCard } from '@/types'
 
@@ -88,4 +89,13 @@ export async function bulkInsertCards(
   revalidatePath('/')
 
   return { count: result.count }
+}
+
+export async function generateAndInsertCards(
+  categoryId: number,
+  categoryName: string,
+  count: number
+): Promise<{ count: number }> {
+  const cards = await generateCards(categoryName, count)
+  return bulkInsertCards(categoryId, cards)
 }
