@@ -250,20 +250,20 @@ export default function TestPage() {
         <Button
           variant="outline"
           size="lg"
-          className="flex-1 border-green-500/30 text-green-500 hover:bg-green-500/10 hover:text-green-500"
-          onClick={handleRemember}
-        >
-          <Check className="mr-2 size-4" />
-          Remember
-        </Button>
-        <Button
-          variant="outline"
-          size="lg"
           className="flex-1 border-red-500/30 text-red-500 hover:bg-red-500/10 hover:text-red-500"
           onClick={handleDontKnow}
         >
           <X className="mr-2 size-4" />
           Don&apos;t Know
+        </Button>
+        <Button
+          variant="outline"
+          size="lg"
+          className="flex-1 border-green-500/30 text-green-500 hover:bg-green-500/10 hover:text-green-500"
+          onClick={handleRemember}
+        >
+          <Check className="mr-2 size-4" />
+          Remember
         </Button>
       </div>
     </div>
