@@ -11,8 +11,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Card, CardContent } from '@/components/ui/card'
 import { Check, X, ArrowLeft, Loader2 } from 'lucide-react'
+import { SwipeableFlashcard } from '@/components/swipeable-flashcard'
 import type { Flashcard as FlashcardType } from '@/types'
 import type { Category } from '@/types'
 
@@ -30,7 +30,6 @@ export default function TestPage() {
   const [categories, setCategories] = useState<Category[]>([])
   const [selectedCategory, setSelectedCategory] = useState<string>('')
   const [queue, setQueue] = useState<FlashcardType[]>([])
-  const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
   const [animating, setAnimating] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -50,7 +49,7 @@ export default function TestPage() {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (!started || queue.length === 0) return
+      if (!started || queue.length === 0 || animating) return
       if (e.key === ' ') {
         e.preventDefault()
         setFlipped((f) => !f)
@@ -58,7 +57,7 @@ export default function TestPage() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [started, queue.length])
+  }, [started, queue.length, animating])
 
   async function handleStart() {
     setLoading(true)
@@ -71,7 +70,6 @@ export default function TestPage() {
       }
       setQueue(shuffleArray(cards))
       setRemaining(cards.length)
-      setIndex(0)
       setFlipped(false)
       setStarted(true)
       setCompleted(false)
@@ -124,6 +122,10 @@ export default function TestPage() {
     }, 700)
   }, [animating])
 
+  const handleFlip = useCallback(() => {
+    if (!animating) setFlipped((f) => !f)
+  }, [animating])
+
   if (!started && loading) {
     return (
       <div className="container mx-auto max-w-md py-12 px-4 flex flex-col items-center gap-6">
@@ -147,6 +149,9 @@ export default function TestPage() {
           <div className="text-6xl">🎉</div>
           <h1 className="text-2xl font-bold">All Done!</h1>
           <p className="text-muted-foreground">You remembered all the cards!</p>
+          <p className="text-sm text-muted-foreground">
+            Remembered: {remembered} | Don&apos;t Know: {dontKnow}
+          </p>
           <Button onClick={() => router.push('/')}>Back to Home</Button>
         </div>
       </div>
@@ -164,7 +169,7 @@ export default function TestPage() {
           <div>
             <h1 className="text-2xl font-bold">Test Mode</h1>
             <p className="text-muted-foreground">
-              Cards shuffled. Remember = skip. Don&apos;t Know = back to queue.
+              Swipe right = Remember, left = Don&apos;t Know. Cards loop until all remembered.
             </p>
           </div>
 
@@ -216,43 +221,15 @@ export default function TestPage() {
         </div>
       </div>
 
-      <div
-        className="w-full cursor-pointer"
-        style={{ perspective: 1000 }}
-        onClick={() => setFlipped(!flipped)}
-      >
-        <div
-          className="relative transition-transform duration-500 ease-in-out"
-          style={{
-            transformStyle: 'preserve-3d',
-            transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-          }}
-        >
-          <Card className="backface-hidden">
-            <CardContent className="flex flex-col items-center justify-center gap-4 py-12">
-              <p className="text-sm text-muted-foreground">ENGLISH</p>
-              <p className="text-3xl font-bold">{card.english}</p>
-              <p className="text-sm text-muted-foreground">Tap or Space to reveal</p>
-            </CardContent>
-          </Card>
-
-          <Card
-            className="backface-hidden absolute inset-0"
-            style={{ transform: 'rotateY(180deg)' }}
-          >
-            <CardContent className="flex flex-col items-center justify-center gap-3 py-12">
-              <p className="text-sm text-muted-foreground">INDONESIAN</p>
-              <p className="text-2xl font-bold">{card.indonesian}</p>
-              {card.example && (
-                <p className="text-sm text-muted-foreground text-center max-w-md">
-                  {card.example}
-                </p>
-              )}
-              <p className="text-sm text-muted-foreground">Tap or Space to flip back</p>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      <SwipeableFlashcard
+        key={card.id}
+        card={card}
+        flipped={flipped}
+        onFlip={handleFlip}
+        onSwipeLeft={handleDontKnow}
+        onSwipeRight={handleRemember}
+        disabled={animating}
+      />
 
       <div className="flex gap-4 w-full">
         <Button
@@ -260,6 +237,7 @@ export default function TestPage() {
           size="lg"
           className="flex-1 border-red-500/30 text-red-500 hover:bg-red-500/10 hover:text-red-500"
           onClick={handleDontKnow}
+          disabled={animating}
         >
           <X className="mr-2 size-4" />
           Don&apos;t Know
@@ -269,6 +247,7 @@ export default function TestPage() {
           size="lg"
           className="flex-1 border-green-500/30 text-green-500 hover:bg-green-500/10 hover:text-green-500"
           onClick={handleRemember}
+          disabled={animating}
         >
           <Check className="mr-2 size-4" />
           Remember
