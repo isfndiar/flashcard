@@ -2,7 +2,7 @@ import { getCategories } from "@/actions/flashcard"
 import { CategoryCard } from "@/components/category-card"
 import { SettingsSheet } from "@/components/settings-sheet"
 import { Button } from "@/components/ui/button"
-import { Sparkles } from "lucide-react"
+import { Sparkles, Brain, GraduationCap } from "lucide-react"
 import Link from "next/link"
 
 export default async function Home() {
@@ -33,6 +33,27 @@ export default async function Home() {
           </Link>
           <SettingsSheet />
         </div>
+      </div>
+
+      <div className="flex gap-3 mb-8">
+        <Link href="/test" className="flex-1">
+          <Button variant="outline" className="w-full h-14 flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <Brain className="size-5" />
+              <span className="font-semibold">Test Mode</span>
+            </div>
+            <span className="text-xs text-muted-foreground font-normal">Practice until you know all</span>
+          </Button>
+        </Link>
+        <Link href="/exam" className="flex-1">
+          <Button variant="outline" className="w-full h-14 flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <GraduationCap className="size-5" />
+              <span className="font-semibold">Exam Mode</span>
+            </div>
+            <span className="text-xs text-muted-foreground font-normal">One pass with scoring</span>
+          </Button>
+        </Link>
       </div>
 
       {categories.length === 0 ? (
