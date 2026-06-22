@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Settings } from "lucide-react"
 import { getSettings, updateSettings } from "@/actions/flashcard"
+import { toast } from "sonner"
 
 export function SettingsSheet() {
   const [open, setOpen] = useState(false)
@@ -22,19 +23,31 @@ export function SettingsSheet() {
 
   useEffect(() => {
     if (open) {
-      getSettings().then((settings) => {
-        setApiBase(settings.apiBase)
-        setModelName(settings.modelName)
-        setLoading(false)
-      })
+      getSettings()
+        .then((settings) => {
+          setApiBase(settings.apiBase)
+          setModelName(settings.modelName)
+        })
+        .catch(() => toast.error("Failed to load settings"))
+        .finally(() => setLoading(false))
     }
   }, [open])
 
   async function handleSave() {
+    if (!apiBase.trim() || !modelName.trim()) {
+      toast.error("Fields cannot be empty")
+      return
+    }
     setSaving(true)
-    await updateSettings(apiBase, modelName)
-    setSaving(false)
-    setOpen(false)
+    try {
+      await updateSettings(apiBase, modelName)
+      toast.success("Settings saved")
+      setOpen(false)
+    } catch {
+      toast.error("Failed to save settings")
+    } finally {
+      setSaving(false)
+    }
   }
 
   function handleOpenChange(value: boolean) {
@@ -59,16 +72,18 @@ export function SettingsSheet() {
           ) : (
             <>
               <div className="space-y-2">
-                <label className="text-sm font-medium">API Base URL</label>
+                <label htmlFor="apiBase" className="text-sm font-medium">API Base URL</label>
                 <Input
+                  id="apiBase"
                   value={apiBase}
                   onChange={(e) => setApiBase(e.target.value)}
                   placeholder="http://localhost:20128/v1"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Model Name</label>
+                <label htmlFor="modelName" className="text-sm font-medium">Model Name</label>
                 <Input
+                  id="modelName"
                   value={modelName}
                   onChange={(e) => setModelName(e.target.value)}
                   placeholder="orca/orcarouter/auto"
