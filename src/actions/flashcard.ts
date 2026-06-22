@@ -99,3 +99,9 @@ export async function generateAndInsertCards(
   const cards = await generateCards(categoryName, count)
   return bulkInsertCards(categoryId, cards)
 }
+
+export async function getAllCards(): Promise<Flashcard[]> {
+  return prisma.flashcard.findMany({
+    orderBy: { id: 'asc' },
+  })
+}
