@@ -1,4 +1,4 @@
-import { getCategories } from "@/actions/flashcard"
+import { getCategoriesWithCount } from "@/lib/data"
 import { CategoryCard } from "@/components/category-card"
 import { SettingsSheet } from "@/components/settings-sheet"
 import { Button } from "@/components/ui/button"
@@ -8,7 +8,7 @@ import Link from "next/link"
 export default async function Home() {
   let categories
   try {
-    categories = await getCategories()
+    categories = await getCategoriesWithCount()
   } catch {
     return (
       <div className="container mx-auto py-8 px-4">

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { getCardsByCategory, getAllCards, getCategories } from '@/actions/flashcard'
+import { getCardsByCategorySlug, getAllCards, getCategoriesWithCount } from '@/lib/data'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -42,7 +42,7 @@ export default function TestPage() {
   const [dontKnow, setDontKnow] = useState(0)
 
   useEffect(() => {
-    getCategories()
+    getCategoriesWithCount()
       .then(setCategories)
       .catch(console.error)
       .finally(() => setLoadingCategories(false))
@@ -67,7 +67,7 @@ export default function TestPage() {
       if (selectedCategory === 'all') {
         cards = await getAllCards()
       } else {
-        cards = await getCardsByCategory(selectedCategory)
+        cards = await getCardsByCategorySlug(selectedCategory)
       }
       setQueue(shuffleArray(cards))
       setRemaining(cards.length)

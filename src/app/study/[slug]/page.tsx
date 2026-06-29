@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { getCardsByCategory } from '@/actions/flashcard'
+import { getCardsByCategorySlug } from '@/lib/data'
 import { Flashcard } from '@/components/flashcard'
 import { Button } from '@/components/ui/button'
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -16,7 +16,7 @@ export default function StudyPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    getCardsByCategory(slug)
+    getCardsByCategorySlug(slug)
       .then((c) => {
         setCards(c)
         setLoading(false)

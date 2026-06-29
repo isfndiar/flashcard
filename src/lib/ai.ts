@@ -1,14 +1,19 @@
-import { prisma } from "./prisma";
 import type { GeneratedCard } from "@/types";
+
+function getSettings(): { apiBase: string; modelName: string } {
+  if (typeof window === "undefined") {
+    return { apiBase: "http://localhost:20128/v1", modelName: "orca/orcarouter/auto" };
+  }
+  const apiBase = localStorage.getItem("apiBase") || "http://localhost:20128/v1";
+  const modelName = localStorage.getItem("modelName") || "orca/orcarouter/auto";
+  return { apiBase, modelName };
+}
 
 export async function generateCards(
   category: string,
   count: number
 ): Promise<GeneratedCard[]> {
-  const settings = await prisma.settings.findFirst();
-
-  const apiBase = settings?.apiBase ?? "http://localhost:20128/v1";
-  const modelName = settings?.modelName ?? "orca/orcarouter/auto";
+  const { apiBase, modelName } = getSettings();
 
   const prompt = `Generate ${count} English vocabulary flashcards for the category "${category}".
 
@@ -16,9 +21,10 @@ Return ONLY a JSON array (no markdown, no explanation) with objects containing t
 - "english": the English word or phrase
 - "indonesian": the Indonesian translation
 - "example": an example sentence using the English word
+- "indonesianExample": the Indonesian translation of the example sentence
 
 Example format:
-[{"english":"hello","indonesian":"halo","example":"Hello, how are you?"}]`;
+[{"english":"hello","indonesian":"halo","example":"Hello, how are you?","indonesianExample":"Halo, apa kabar?"}]`;
 
   const response = await fetch(`${apiBase}/chat/completions`, {
     method: "POST",

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { getCardsByCategory, getAllCards, getCategories } from '@/actions/flashcard'
+import { getCardsByCategorySlug, getAllCards, getCategoriesWithCount } from '@/lib/data'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -49,7 +49,7 @@ export default function ClozePage() {
   const [isCorrect, setIsCorrect] = useState(false)
 
   useEffect(() => {
-    getCategories()
+    getCategoriesWithCount()
       .then(setCategories)
       .catch(console.error)
       .finally(() => setLoadingCategories(false))
@@ -76,7 +76,7 @@ export default function ClozePage() {
       if (selectedCategory === 'all') {
         cards = await getAllCards()
       } else {
-        cards = await getCardsByCategory(selectedCategory)
+        cards = await getCardsByCategorySlug(selectedCategory)
       }
       const withExamples = cards.filter((c) => c.example)
       const shuffled = shuffleArray(withExamples)

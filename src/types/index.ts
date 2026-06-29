@@ -24,4 +24,5 @@ export type GeneratedCard = {
   english: string
   indonesian: string
   example: string
+  indonesianExample?: string
 }

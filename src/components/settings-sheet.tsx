@@ -11,8 +11,18 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Settings } from "lucide-react"
-import { getSettings, updateSettings } from "@/actions/flashcard"
 import { toast } from "sonner"
+
+function getSettingsFromStorage(): { apiBase: string; modelName: string } {
+  const apiBase = localStorage.getItem("apiBase") || "http://localhost:20128/v1"
+  const modelName = localStorage.getItem("modelName") || "orca/orcarouter/auto"
+  return { apiBase, modelName }
+}
+
+function saveSettingsToStorage(apiBase: string, modelName: string) {
+  localStorage.setItem("apiBase", apiBase)
+  localStorage.setItem("modelName", modelName)
+}
 
 export function SettingsSheet() {
   const [open, setOpen] = useState(false)
@@ -23,13 +33,10 @@ export function SettingsSheet() {
 
   useEffect(() => {
     if (open) {
-      getSettings()
-        .then((settings) => {
-          setApiBase(settings.apiBase)
-          setModelName(settings.modelName)
-        })
-        .catch(() => toast.error("Failed to load settings"))
-        .finally(() => setLoading(false))
+      const settings = getSettingsFromStorage()
+      setApiBase(settings.apiBase)
+      setModelName(settings.modelName)
+      setLoading(false)
     }
   }, [open])
 
@@ -40,7 +47,7 @@ export function SettingsSheet() {
     }
     setSaving(true)
     try {
-      await updateSettings(apiBase, modelName)
+      saveSettingsToStorage(apiBase, modelName)
       toast.success("Settings saved")
       setOpen(false)
     } catch {

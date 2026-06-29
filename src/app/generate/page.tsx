@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { getCategories, generateAndInsertCards } from '@/actions/flashcard'
+import { categories, flashcards } from '@/lib/data'
+import { generateCards } from '@/lib/ai'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -18,18 +19,9 @@ import type { Category } from '@/types'
 
 export default function GeneratePage() {
   const router = useRouter()
-  const [categories, setCategories] = useState<Category[]>([])
   const [selectedCategory, setSelectedCategory] = useState<string>('')
   const [count, setCount] = useState(5)
   const [loading, setLoading] = useState(false)
-  const [loadingCategories, setLoadingCategories] = useState(true)
-
-  useEffect(() => {
-    getCategories()
-      .then(setCategories)
-      .catch(() => toast.error('Failed to load categories'))
-      .finally(() => setLoadingCategories(false))
-  }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -47,8 +39,19 @@ export default function GeneratePage() {
 
     setLoading(true)
     try {
-      const result = await generateAndInsertCards(category.id, category.name, count)
-      toast.success(`Generated ${result.count} flashcards`)
+      const generated = await generateCards(category.name, count)
+      
+      // Store generated cards in localStorage
+      const stored = JSON.parse(localStorage.getItem('generatedCards') || '[]')
+      const newCards = generated.map((card, i) => ({
+        id: flashcards.length + stored.length + i + 1,
+        ...card,
+        indonesianExample: card.indonesianExample || null,
+        categoryId: category.id,
+      }))
+      localStorage.setItem('generatedCards', JSON.stringify([...stored, ...newCards]))
+      
+      toast.success(`Generated ${generated.length} flashcards`)
       router.push('/')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Generation failed')
@@ -70,7 +73,6 @@ export default function GeneratePage() {
           <Select
             value={selectedCategory}
             onValueChange={setSelectedCategory}
-            disabled={loadingCategories}
           >
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Select a category" />
