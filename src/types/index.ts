@@ -11,6 +11,7 @@ export type Flashcard = {
   english: string
   indonesian: string
   example: string | null
+  indonesianExample: string | null
   categoryId: number
 }
 

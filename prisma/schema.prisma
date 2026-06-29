@@ -16,12 +16,13 @@ model Category {
 }
 
 model Flashcard {
-  id          Int      @id @default(autoincrement())
-  english     String
-  indonesian  String
-  example     String?
-  categoryId  Int
-  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  id               Int      @id @default(autoincrement())
+  english          String
+  indonesian       String
+  example          String?
+  indonesianExample String?
+  categoryId       Int
+  category         Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   @@index([categoryId])
 }

@@ -2,7 +2,7 @@ import { getCategories } from "@/actions/flashcard"
 import { CategoryCard } from "@/components/category-card"
 import { SettingsSheet } from "@/components/settings-sheet"
 import { Button } from "@/components/ui/button"
-import { Sparkles, Brain, GraduationCap } from "lucide-react"
+import { Sparkles, Brain, GraduationCap, PenTool, Shuffle } from "lucide-react"
 import Link from "next/link"
 
 export default async function Home() {
@@ -35,23 +35,41 @@ export default async function Home() {
         </div>
       </div>
 
-      <div className="flex gap-3 mb-8">
-        <Link href="/test" className="flex-1">
+      <div className="grid grid-cols-2 gap-3 mb-8">
+        <Link href="/test">
           <Button variant="outline" className="w-full h-14 flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <Brain className="size-5" />
-              <span className="font-semibold">Test Mode</span>
+              <span className="font-semibold">Test</span>
             </div>
             <span className="text-xs text-muted-foreground font-normal">Practice until you know all</span>
           </Button>
         </Link>
-        <Link href="/exam" className="flex-1">
+        <Link href="/exam">
           <Button variant="outline" className="w-full h-14 flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <GraduationCap className="size-5" />
-              <span className="font-semibold">Exam Mode</span>
+              <span className="font-semibold">Exam</span>
             </div>
             <span className="text-xs text-muted-foreground font-normal">One pass with scoring</span>
+          </Button>
+        </Link>
+        <Link href="/cloze">
+          <Button variant="outline" className="w-full h-14 flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <PenTool className="size-5" />
+              <span className="font-semibold">Cloze</span>
+            </div>
+            <span className="text-xs text-muted-foreground font-normal">Fill in the blank</span>
+          </Button>
+        </Link>
+        <Link href="/scramble">
+          <Button variant="outline" className="w-full h-14 flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <Shuffle className="size-5" />
+              <span className="font-semibold">Scramble</span>
+            </div>
+            <span className="text-xs text-muted-foreground font-normal">Arrange the sentence</span>
           </Button>
         </Link>
       </div>

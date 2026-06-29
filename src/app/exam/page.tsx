@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/select'
 import { Card, CardContent } from '@/components/ui/card'
 import { Check, X, ArrowLeft, Loader2, Trophy } from 'lucide-react'
-import { SwipeableFlashcard } from '@/components/swipeable-flashcard'
 import type { Flashcard as FlashcardType } from '@/types'
 import type { Category } from '@/types'
 
@@ -51,7 +50,7 @@ export default function ExamPage() {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (!started || queue.length === 0 || index >= total || animating) return
+      if (!started || queue.length === 0 || index >= total) return
       if (e.key === ' ') {
         e.preventDefault()
         setFlipped((f) => !f)
@@ -59,7 +58,7 @@ export default function ExamPage() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [started, queue.length, index, total, animating])
+  }, [started, queue.length, index, total])
 
   async function handleStart() {
     setLoading(true)
@@ -109,10 +108,6 @@ export default function ExamPage() {
         setAnimating(false)
       }, 500)
     }, 700)
-  }, [animating])
-
-  const handleFlip = useCallback(() => {
-    if (!animating) setFlipped((f) => !f)
   }, [animating])
 
   useEffect(() => {
@@ -203,7 +198,7 @@ export default function ExamPage() {
           <div>
             <h1 className="text-2xl font-bold">Exam Mode</h1>
             <p className="text-muted-foreground">
-              Swipe right = I Know, left = Don&apos;t Know. One pass, scored.
+              One pass through all cards. Don&apos;t Know = wrong answer.
             </p>
           </div>
 
@@ -266,15 +261,43 @@ export default function ExamPage() {
         </div>
       </div>
 
-      <SwipeableFlashcard
-        key={card.id}
-        card={card}
-        flipped={flipped}
-        onFlip={handleFlip}
-        onSwipeLeft={handleDontKnow}
-        onSwipeRight={handleKnow}
-        disabled={animating}
-      />
+      <div
+        className="w-full cursor-pointer"
+        style={{ perspective: 1000 }}
+        onClick={() => setFlipped(!flipped)}
+      >
+        <div
+          className="relative transition-transform duration-500 ease-in-out"
+          style={{
+            transformStyle: 'preserve-3d',
+            transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+          }}
+        >
+          <Card className="backface-hidden">
+            <CardContent className="flex flex-col items-center justify-center gap-4 py-12">
+              <p className="text-sm text-muted-foreground">ENGLISH</p>
+              <p className="text-3xl font-bold">{card.english}</p>
+              <p className="text-sm text-muted-foreground">Tap or Space to reveal</p>
+            </CardContent>
+          </Card>
+
+          <Card
+            className="backface-hidden absolute inset-0"
+            style={{ transform: 'rotateY(180deg)' }}
+          >
+            <CardContent className="flex flex-col items-center justify-center gap-3 py-12">
+              <p className="text-sm text-muted-foreground">INDONESIAN</p>
+              <p className="text-2xl font-bold">{card.indonesian}</p>
+              {card.example && (
+                <p className="text-sm text-muted-foreground text-center max-w-md">
+                  {card.example}
+                </p>
+              )}
+              <p className="text-sm text-muted-foreground">Tap or Space to flip back</p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
 
       <div className="flex gap-4 w-full">
         <Button
@@ -282,7 +305,6 @@ export default function ExamPage() {
           size="lg"
           className="flex-1 border-red-500/30 text-red-500 hover:bg-red-500/10 hover:text-red-500"
           onClick={handleDontKnow}
-          disabled={animating}
         >
           <X className="mr-2 size-4" />
           Don&apos;t Know
@@ -292,7 +314,6 @@ export default function ExamPage() {
           size="lg"
           className="flex-1 border-green-500/30 text-green-500 hover:bg-green-500/10 hover:text-green-500"
           onClick={handleKnow}
-          disabled={animating}
         >
           <Check className="mr-2 size-4" />
           I Know
