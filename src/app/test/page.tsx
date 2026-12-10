@@ -1,279 +1,189 @@
-'use client'
+"use client"
 
-import { useEffect, useState, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
-import { getCardsByCategorySlug, getAllCards, getCategoriesWithCount } from '@/lib/data'
-import { Button } from '@/components/ui/button'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import { Card, CardContent } from '@/components/ui/card'
-import { Check, X, ArrowLeft, Loader2 } from 'lucide-react'
-import type { Flashcard as FlashcardType } from '@/types'
-import type { Category } from '@/types'
-
-function shuffleArray<T>(array: T[]): T[] {
-  const shuffled = [...array]
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
-  }
-  return shuffled
-}
+import { useEffect, useRef, useState } from "react"
+import { Check, X } from "lucide-react"
+import { getAllCards, getCardsByCategorySlug } from "@/lib/cards"
+import { shuffle } from "@/lib/utils"
+import { ModeSetup } from "@/components/mode-setup"
+import { QuizCard } from "@/components/quiz-card"
+import { ResultPanel } from "@/components/result-panel"
+import { SessionHeader } from "@/components/session-header"
+import { Button } from "@/components/ui/button"
+import type { Flashcard } from "@/types"
 
 export default function TestPage() {
-  const router = useRouter()
-  const [categories, setCategories] = useState<Category[]>([])
-  const [selectedCategory, setSelectedCategory] = useState<string>('')
-  const [queue, setQueue] = useState<FlashcardType[]>([])
-  const [index, setIndex] = useState(0)
+  const [selected, setSelected] = useState("")
+  const [queue, setQueue] = useState<Flashcard[]>([])
+  const [started, setStarted] = useState(false)
+  const [completed, setCompleted] = useState(false)
   const [flipped, setFlipped] = useState(false)
   const [animating, setAnimating] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [started, setStarted] = useState(false)
-  const [loadingCategories, setLoadingCategories] = useState(true)
-  const [remaining, setRemaining] = useState(0)
-  const [completed, setCompleted] = useState(false)
   const [remembered, setRemembered] = useState(0)
-  const [dontKnow, setDontKnow] = useState(0)
+  const [missed, setMissed] = useState(0)
+  const [total, setTotal] = useState(0)
+  const [error, setError] = useState<string | null>(null)
+  const timer = useRef<number | null>(null)
 
   useEffect(() => {
-    getCategoriesWithCount()
-      .then(setCategories)
-      .catch(console.error)
-      .finally(() => setLoadingCategories(false))
+    return () => {
+      if (timer.current) window.clearTimeout(timer.current)
+    }
   }, [])
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (!started || queue.length === 0) return
-      if (e.key === ' ') {
-        e.preventDefault()
-        setFlipped((f) => !f)
-      }
+  function startSession() {
+    const cards = selected === "all" ? getAllCards() : getCardsByCategorySlug(selected)
+    if (cards.length === 0) {
+      setError("This deck has no cards yet. Pick another deck.")
+      return
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [started, queue.length])
-
-  async function handleStart() {
-    setLoading(true)
-    try {
-      let cards: FlashcardType[]
-      if (selectedCategory === 'all') {
-        cards = await getAllCards()
-      } else {
-        cards = await getCardsByCategorySlug(selectedCategory)
-      }
-      setQueue(shuffleArray(cards))
-      setRemaining(cards.length)
-      setIndex(0)
-      setFlipped(false)
-      setStarted(true)
-      setCompleted(false)
-      setRemembered(0)
-      setDontKnow(0)
-    } finally {
-      setLoading(false)
-    }
+    setError(null)
+    setQueue(shuffle(cards))
+    setTotal(cards.length)
+    setRemembered(0)
+    setMissed(0)
+    setFlipped(false)
+    setAnimating(false)
+    setCompleted(false)
+    setStarted(true)
   }
 
-  const handleRemember = useCallback(() => {
-    if (animating) return
+  function exitSession() {
+    if (timer.current) window.clearTimeout(timer.current)
+    setStarted(false)
+    setCompleted(false)
+    setQueue([])
+    setFlipped(false)
+    setAnimating(false)
+  }
+
+  function answer(known: boolean) {
+    if (animating || queue.length === 0) return
+    const current = queue[0]
+    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700
     setAnimating(true)
     setFlipped(true)
-    setTimeout(() => {
+    timer.current = window.setTimeout(() => {
       setFlipped(false)
-      setTimeout(() => {
-        setRemembered((r) => r + 1)
-        setQueue((prev) => {
-          const next = prev.slice(1)
-          setRemaining(next.length)
-          if (next.length === 0) {
-            setCompleted(true)
-          }
-          return next
-        })
-        setAnimating(false)
-      }, 500)
-    }, 700)
-  }, [animating])
+      if (known) {
+        const rest = queue.slice(1)
+        setRemembered((value) => value + 1)
+        setQueue(rest)
+        if (rest.length === 0) setCompleted(true)
+      } else {
+        setMissed((value) => value + 1)
+        setQueue([...queue.slice(1), current])
+      }
+      setAnimating(false)
+    }, delay)
+  }
 
-  const handleDontKnow = useCallback(() => {
-    if (animating) return
-    setAnimating(true)
-    setFlipped(true)
-    setTimeout(() => {
-      setFlipped(false)
-      setTimeout(() => {
-        setDontKnow((d) => d + 1)
-        setQueue((prev) => {
-          if (prev.length === 0) return prev
-          const current = prev[0]
-          const next = prev.slice(1)
-          next.push(current)
-          setRemaining(next.length)
-          return next
-        })
-        setAnimating(false)
-      }, 500)
-    }, 700)
-  }, [animating])
+  useEffect(() => {
+    if (!started || completed) return
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.code !== "Space") return
+      if (event.target instanceof HTMLElement && event.target.closest("button")) {
+        return
+      }
+      event.preventDefault()
+      setFlipped((value) => !value)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => {
+      window.removeEventListener("keydown", onKeyDown)
+    }
+  }, [completed, started])
 
-  if (!started && loading) {
+  if (!started) {
     return (
-      <div className="container mx-auto max-w-md py-12 px-4 flex flex-col items-center gap-6">
-        <Button variant="ghost" onClick={() => router.push('/')}>
-          <ArrowLeft className="mr-2 size-4" />
-          Back
-        </Button>
-        <Loader2 className="size-8 animate-spin" />
-      </div>
+      <ModeSetup
+        eyebrow="Drill 01"
+        title="Test until it sticks."
+        description="Clear a deck one card at a time. Remembered cards leave the queue. Unknown cards return to the back."
+        steps={[
+          "Choose one deck or all cards.",
+          "Reveal the answer, then grade yourself.",
+          "Remember removes the card from the queue.",
+          "Don't know sends it to the back.",
+        ]}
+        selected={selected}
+        onSelect={(value) => {
+          setSelected(value)
+          setError(null)
+        }}
+        onStart={startSession}
+        startLabel="Start test"
+        error={error}
+      />
     )
   }
 
   if (completed) {
     return (
-      <div className="container mx-auto max-w-md py-12 px-4 flex flex-col items-center gap-6">
-        <Button variant="ghost" onClick={() => router.push('/')}>
-          <ArrowLeft className="mr-2 size-4" />
-          Back
-        </Button>
-        <div className="text-center space-y-4">
-          <div className="text-6xl">🎉</div>
-          <h1 className="text-2xl font-bold">All Done!</h1>
-          <p className="text-muted-foreground">You remembered all the cards!</p>
-          <Button onClick={() => router.push('/')}>Back to Home</Button>
-        </div>
-      </div>
-    )
-  }
-
-  if (!started) {
-    return (
-      <div className="container mx-auto max-w-md py-12 px-4">
-        <Button variant="ghost" onClick={() => router.push('/')} className="mb-8">
-          <ArrowLeft className="mr-2 size-4" />
-          Back
-        </Button>
-        <div className="space-y-8">
-          <div>
-            <h1 className="text-2xl font-bold">Test Mode</h1>
-            <p className="text-muted-foreground">
-              Cards shuffled. Remember = skip. Don&apos;t Know = back to queue.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Category</label>
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">📚 All Categories</SelectItem>
-                  {categories.map((cat) => (
-                    <SelectItem key={cat.id} value={cat.slug}>
-                      {cat.icon} {cat.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Button
-              className="w-full"
-              onClick={handleStart}
-              disabled={!selectedCategory || loading}
-            >
-              {loading ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
-              Start Test
-            </Button>
-          </div>
-        </div>
-      </div>
+      <ResultPanel
+        eyebrow="Session complete"
+        title="Queue cleared."
+        description="Every card left the queue. Run it again tomorrow to keep the words warm."
+        stats={[
+          { label: "cards", value: total },
+          { label: "remembered", value: remembered, tone: "primary" },
+          { label: "missed", value: missed, tone: "destructive" },
+        ]}
+        onRetry={startSession}
+        retryLabel="Run it again"
+      />
     )
   }
 
   const card = queue[0]
+  if (!card) return null
+
+  const progress = total > 0 ? (remembered / total) * 100 : 0
 
   return (
-    <div className="container mx-auto max-w-lg py-8 px-4 flex flex-col items-center gap-8">
-      <div className="w-full flex items-center justify-between">
-        <Button variant="ghost" onClick={() => { setStarted(false); setQueue([]) }}>
-          <ArrowLeft className="mr-2 size-4" />
-          Back
-        </Button>
-        <div className="flex items-center gap-4 text-sm">
-          <span className="text-green-500">{remembered} ✓</span>
-          <span className="text-red-500">{dontKnow} ✗</span>
-          <span className="text-muted-foreground">{remaining} left</span>
-        </div>
+    <div className="mx-auto w-full max-w-2xl px-5 py-8 md:py-12">
+      <h1 className="sr-only">Test session</h1>
+      <SessionHeader
+        onExit={exitSession}
+        progress={progress}
+        stats={[
+          { label: "known", value: remembered, tone: "primary" },
+          { label: "missed", value: missed, tone: "destructive" },
+          { label: "left", value: queue.length },
+        ]}
+      />
+
+      <div className="mt-8">
+        <QuizCard
+          card={card}
+          flipped={flipped}
+          onFlip={() => setFlipped((value) => !value)}
+          position={`${queue.length} left`}
+        />
       </div>
 
-      <div
-        className="w-full cursor-pointer"
-        style={{ perspective: 1000 }}
-        onClick={() => setFlipped(!flipped)}
-      >
-        <div
-          className="relative transition-transform duration-500 ease-in-out"
-          style={{
-            transformStyle: 'preserve-3d',
-            transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-          }}
-        >
-          <Card className="backface-hidden">
-            <CardContent className="flex flex-col items-center justify-center gap-4 py-12">
-              <p className="text-sm text-muted-foreground">ENGLISH</p>
-              <p className="text-3xl font-bold">{card.english}</p>
-              <p className="text-sm text-muted-foreground">Tap or Space to reveal</p>
-            </CardContent>
-          </Card>
-
-          <Card
-            className="backface-hidden absolute inset-0"
-            style={{ transform: 'rotateY(180deg)' }}
-          >
-            <CardContent className="flex flex-col items-center justify-center gap-3 py-12">
-              <p className="text-sm text-muted-foreground">INDONESIAN</p>
-              <p className="text-2xl font-bold">{card.indonesian}</p>
-              {card.example && (
-                <p className="text-sm text-muted-foreground text-center max-w-md">
-                  {card.example}
-                </p>
-              )}
-              <p className="text-sm text-muted-foreground">Tap or Space to flip back</p>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-
-      <div className="flex gap-4 w-full">
+      <div className="mt-6 flex gap-3">
         <Button
           variant="outline"
-          size="lg"
-          className="flex-1 border-red-500/30 text-red-500 hover:bg-red-500/10 hover:text-red-500"
-          onClick={handleDontKnow}
+          onClick={() => answer(false)}
+          disabled={animating}
+          className="h-11 flex-1 border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
         >
-          <X className="mr-2 size-4" />
-          Don&apos;t Know
+          <X className="size-4" />
+          Don&apos;t know
         </Button>
         <Button
-          variant="outline"
-          size="lg"
-          className="flex-1 border-green-500/30 text-green-500 hover:bg-green-500/10 hover:text-green-500"
-          onClick={handleRemember}
+          onClick={() => answer(true)}
+          disabled={animating}
+          className="h-11 flex-1"
         >
-          <Check className="mr-2 size-4" />
+          <Check className="size-4" />
           Remember
         </Button>
       </div>
+
+      <p className="mt-5 text-center field-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+        Space flips the card
+      </p>
     </div>
   )
 }

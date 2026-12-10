@@ -2,8 +2,10 @@ export type Category = {
   id: number
   name: string
   slug: string
-  icon: string
-  _count: { cards: number }
+}
+
+export type CategoryWithCount = Category & {
+  count: number
 }
 
 export type Flashcard = {
@@ -15,14 +17,15 @@ export type Flashcard = {
   categoryId: number
 }
 
-export type Settings = {
-  apiBase: string
-  modelName: string
-}
-
 export type GeneratedCard = {
   english: string
   indonesian: string
   example: string
   indonesianExample?: string
+}
+
+export type Settings = {
+  apiBase: string
+  modelName: string
+  apiKey: string
 }

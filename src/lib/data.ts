@@ -1,40 +1,19 @@
-export interface Category {
-  id: number
-  name: string
-  slug: string
-  icon: string
-}
-
-export interface Flashcard {
-  id: number
-  english: string
-  indonesian: string
-  example: string | null
-  indonesianExample: string | null
-  categoryId: number
-}
-
-export interface GeneratedCard {
-  english: string
-  indonesian: string
-  example: string
-}
+import type { Category, Flashcard } from "@/types"
 
 export const categories: Category[] = [
-  { id: 1, name: 'Food & Drink', slug: 'food-drink', icon: '🍔' },
-  { id: 2, name: 'Animals', slug: 'animals', icon: '🐾' },
-  { id: 3, name: 'Daily Life', slug: 'daily-life', icon: '🏠' },
-  { id: 4, name: 'Business', slug: 'business', icon: '💼' },
-  { id: 5, name: 'Travel', slug: 'travel', icon: '✈️' },
-  { id: 6, name: 'Technology', slug: 'technology', icon: '💻' },
-  { id: 7, name: 'Education', slug: 'education', icon: '📚' },
-  { id: 8, name: 'Health & Fitness', slug: 'health-fitness', icon: '💪' },
-  { id: 9, name: 'Sports', slug: 'sports', icon: '⚽' },
-  { id: 10, name: 'Nature', slug: 'nature', icon: '🌿' },
+  { id: 1, name: 'Food & Drink', slug: 'food-drink' },
+  { id: 2, name: 'Animals', slug: 'animals' },
+  { id: 3, name: 'Daily Life', slug: 'daily-life' },
+  { id: 4, name: 'Business', slug: 'business' },
+  { id: 5, name: 'Travel', slug: 'travel' },
+  { id: 6, name: 'Technology', slug: 'technology' },
+  { id: 7, name: 'Education', slug: 'education' },
+  { id: 8, name: 'Health & Fitness', slug: 'health-fitness' },
+  { id: 9, name: 'Sports', slug: 'sports' },
+  { id: 10, name: 'Nature', slug: 'nature' },
 ]
 
 export const flashcards: Flashcard[] = [
-  // Food & Drink
   { id: 1, english: 'Appetizer', indonesian: 'Hidangan pembuka', example: 'We ordered an appetizer before the main course.', indonesianExample: 'Kami memesan hidangan pembuka sebelum hidangan utama.', categoryId: 1 },
   { id: 2, english: 'Beverage', indonesian: 'Minuman', example: 'Would you like a hot or cold beverage?', indonesianExample: 'Apakah Anda ingin minuman panas atau dingin?', categoryId: 1 },
   { id: 3, english: 'Cuisine', indonesian: 'Masakan', example: 'Indonesian cuisine is known for its rich spices.', indonesianExample: 'Masakan Indonesia terkenal dengan rempah-rempahnya yang kaya.', categoryId: 1 },
@@ -61,7 +40,6 @@ export const flashcards: Flashcard[] = [
   { id: 24, english: 'Simmer', indonesian: 'Mendidih perlahan', example: 'Let the soup simmer for 20 minutes to develop flavors.', indonesianExample: 'Biarkan sup mendidih perlahan selama 20 menit untuk mengembangkan rasa.', categoryId: 1 },
   { id: 25, english: 'Rancid', indonesian: 'Tengik', example: 'The oil went rancid after being left out too long.', indonesianExample: 'Minyak itu menjadi tengik setelah dibiarkan terlalu lama.', categoryId: 1 },
 
-  // Animals
   { id: 26, english: 'Amphibian', indonesian: 'Amfibi', example: 'Frogs are amphibians that live both in water and on land.', indonesianExample: 'Katak adalah amfibi yang hidup di air dan di darat.', categoryId: 2 },
   { id: 27, english: 'Camouflage', indonesian: 'Kamuflase', example: 'The chameleon uses camouflage to hide from predators.', indonesianExample: 'Bunglon menggunakan kamuflase untuk bersembunyi dari predator.', categoryId: 2 },
   { id: 28, english: 'Carnivore', indonesian: 'Karnivora', example: 'Lions are carnivores that hunt in groups.', indonesianExample: 'Singa adalah karnivora yang berburu dalam kelompok.', categoryId: 2 },
@@ -74,7 +52,7 @@ export const flashcards: Flashcard[] = [
   { id: 35, english: 'Nocturnal', indonesian: 'Nokturnal', example: 'Owls are nocturnal animals that hunt at night.', indonesianExample: 'Burung hantu adalah hewan nokturnal yang berburu di malam hari.', categoryId: 2 },
   { id: 36, english: 'Omnivore', indonesian: 'Omnivora', example: 'Humans are omnivores that eat both plants and meat.', indonesianExample: 'Manusia adalah omnivora yang makan tumbuhan dan daging.', categoryId: 2 },
   { id: 37, english: 'Predator', indonesian: 'Pemangsa', example: 'The shark is a top predator in the ocean.', indonesianExample: 'Hiu adalah pemangsa puncak di lautan.', categoryId: 2 },
-  { id: 38, english: 'Prey', indonesian: 'Mangsa', example: 'The rabbit tried to escape from its prey.', indonesianExample: 'Kelinci mencoba melarikan diri dari pemangsanya.', categoryId: 2 },
+  { id: 38, english: 'Prey', indonesian: 'Mangsa', example: 'The eagle spotted its prey from high above.', indonesianExample: 'Elang melihat mangsanya dari ketinggian.', categoryId: 2 },
   { id: 39, english: 'Species', indonesian: 'Spesies', example: 'There are over 300 species of parrots in the world.', indonesianExample: 'Ada lebih dari 300 spesies burung beo di dunia.', categoryId: 2 },
   { id: 40, english: 'Vertebrate', indonesian: 'Vertebrata', example: 'Mammals are vertebrates with backbones.', indonesianExample: 'Mamalia adalah vertebrata dengan tulang belakang.', categoryId: 2 },
   { id: 41, english: 'Poach', indonesian: 'Perburuan liar', example: 'Poaching threatens the survival of many rare species.', indonesianExample: 'Perburuan liar mengancam kelangsungan hidup banyak spesies langka.', categoryId: 2 },
@@ -88,7 +66,6 @@ export const flashcards: Flashcard[] = [
   { id: 49, english: 'Canine', indonesian: 'Anjing/Serigala', example: 'Wolves and foxes belong to the canine family.', indonesianExample: 'Serigala dan rubah termasuk keluarga anjing.', categoryId: 2 },
   { id: 50, english: 'Feline', indonesian: 'Kucing besar', example: 'Tigers and lions are part of the feline family.', indonesianExample: 'Harimau dan singa adalah bagian dari keluarga kucing besar.', categoryId: 2 },
 
-  // Daily Life
   { id: 51, english: 'Accomplish', indonesian: 'Mencapai', example: 'She accomplished all her goals this year.', indonesianExample: 'Dia mencapai semua tujuannya tahun ini.', categoryId: 3 },
   { id: 52, english: 'Appointment', indonesian: 'Janji temu', example: 'I have a dentist appointment at 3 PM.', indonesianExample: 'Saya punya janji temu dokter gigi jam 3 sore.', categoryId: 3 },
   { id: 53, english: 'Chore', indonesian: 'Pekerjaan rumah tangga', example: 'Doing the dishes is my least favorite chore.', indonesianExample: 'Mencuci piring adalah pekerjaan rumah yang paling tidak saya sukai.', categoryId: 3 },
@@ -115,7 +92,6 @@ export const flashcards: Flashcard[] = [
   { id: 74, english: 'Discard', indonesian: 'Membuang', example: 'Please discard any expired food from the refrigerator.', indonesianExample: 'Tolong buang makanan yang sudah kedaluwarsa dari kulkas.', categoryId: 3 },
   { id: 75, english: 'Dwell', indonesian: 'Tinggal/Berdiam', example: 'They dwell in a small apartment in the city center.', indonesianExample: 'Mereka tinggal di apartemen kecil di pusat kota.', categoryId: 3 },
 
-  // Business
   { id: 76, english: 'Acquisition', indonesian: 'Akuisisi', example: 'The company announced a major acquisition last month.', indonesianExample: 'Perusahaan mengumumkan akuisisi besar bulan lalu.', categoryId: 4 },
   { id: 77, english: 'Asset', indonesian: 'Aset', example: 'Real estate is a valuable long-term asset.', indonesianExample: 'Real estat adalah aset jangka panjang yang berharga.', categoryId: 4 },
   { id: 78, english: 'Bankruptcy', indonesian: 'Kebangkrutan', example: 'The company filed for bankruptcy due to debts.', indonesianExample: 'Perusahaan mengajukan kebangkrutan karena utang.', categoryId: 4 },
@@ -143,7 +119,6 @@ export const flashcards: Flashcard[] = [
   { id: 100, english: 'Insolvent', indonesian: 'Bangkrut', example: 'The company became insolvent and had to cease operations.', indonesianExample: 'Perusahaan menjadi bangkrut dan harus menghentikan operasi.', categoryId: 4 },
   { id: 101, english: 'Audit', indonesian: 'Audit', example: 'The annual audit revealed some accounting irregularities.', indonesianExample: 'Audit tahunan mengungkap beberapa ketidakberesan akuntansi.', categoryId: 4 },
 
-  // Travel
   { id: 102, english: 'Accommodation', indonesian: 'Akomodasi', example: 'We booked accommodation near the beach.', indonesianExample: 'Kami memesan akomodasi di dekat pantai.', categoryId: 5 },
   { id: 103, english: 'Boarding pass', indonesian: 'Kartu naik pesawat', example: 'Please show your boarding pass at the gate.', indonesianExample: 'Tolong tunjukkan kartu naik pesawat Anda di gerbang.', categoryId: 5 },
   { id: 104, english: 'Customs', indonesian: 'Bea cukai', example: 'You must declare goods at customs when entering the country.', indonesianExample: 'Anda harus mendeklarasikan barang di bea cukai saat memasuki negara.', categoryId: 5 },
@@ -170,7 +145,6 @@ export const flashcards: Flashcard[] = [
   { id: 125, english: 'Guide', indonesian: 'Pemandu wisata', example: 'The guide showed us the hidden gems of the city.', indonesianExample: 'Pemandu wisata menunjukkan permata tersembunyi kota kepada kami.', categoryId: 5 },
   { id: 126, english: 'Sightseeing', indonesian: 'Jalan-jalan', example: 'We spent the day sightseeing around the old town.', indonesianExample: 'Kami menghabiskan hari untuk jalan-jalan di sekitar kota tua.', categoryId: 5 },
 
-  // Technology
   { id: 127, english: 'Algorithm', indonesian: 'Algoritma', example: 'The search engine uses a complex algorithm to rank results.', indonesianExample: 'Mesin pencari menggunakan algoritma kompleks untuk mengurutkan hasil.', categoryId: 6 },
   { id: 128, english: 'Bandwidth', indonesian: 'Lebar pita', example: 'Streaming requires a lot of bandwidth.', indonesianExample: 'Streaming membutuhkan banyak lebar pita.', categoryId: 6 },
   { id: 129, english: 'Cloud computing', indonesian: 'Komputasi awan', example: 'Many companies use cloud computing for data storage.', indonesianExample: 'Banyak perusahaan menggunakan komputasi awan untuk penyimpanan data.', categoryId: 6 },
@@ -197,7 +171,6 @@ export const flashcards: Flashcard[] = [
   { id: 150, english: 'Backup', indonesian: 'Cadangan', example: 'Always backup your data to prevent loss.', indonesianExample: 'Selalu cadangkan data Anda untuk mencegah kehilangan.', categoryId: 6 },
   { id: 151, english: 'Debug', indonesian: 'Memperbaiki program', example: 'The programmer spent hours debugging the code.', indonesianExample: 'Programmer menghabiskan berjam-jam untuk memperbaiki kode.', categoryId: 6 },
 
-  // Education
   { id: 152, english: 'Academic', indonesian: 'Akademis', example: 'She has excellent academic achievements.', indonesianExample: 'Dia memiliki prestasi akademis yang sangat baik.', categoryId: 7 },
   { id: 153, english: 'Curriculum', indonesian: 'Kurikulum', example: 'The school updated its curriculum this year.', indonesianExample: 'Sekolah memperbarui kurikulumnya tahun ini.', categoryId: 7 },
   { id: 154, english: 'Dissertation', indonesian: 'Disertasi', example: 'He is writing his dissertation on climate change.', indonesianExample: 'Dia sedang menulis disertasinya tentang perubahan iklim.', categoryId: 7 },
@@ -224,7 +197,6 @@ export const flashcards: Flashcard[] = [
   { id: 175, english: 'Curriculum vitae', indonesian: 'Daftar riwayat hidup', example: 'Please submit your curriculum vitae with the application.', indonesianExample: 'Tolong kirimkan daftar riwayat hidup Anda bersama lamaran.', categoryId: 7 },
   { id: 176, english: 'Proficiency', indonesian: 'Kemahiran', example: 'Language proficiency is tested through written and oral exams.', indonesianExample: 'Kemahiran bahasa diuji melalui ujian tulis dan lisan.', categoryId: 7 },
 
-  // Health & Fitness
   { id: 177, english: 'Aerobic', indonesian: 'Aerobik', example: 'Aerobic exercise improves cardiovascular health.', indonesianExample: 'Olahraga aerobik meningkatkan kesehatan kardiovaskular.', categoryId: 8 },
   { id: 178, english: 'Antioxidant', indonesian: 'Antioksidan', example: 'Berries are rich in antioxidants.', indonesianExample: 'Buah beri kaya akan antioksidan.', categoryId: 8 },
   { id: 179, english: 'BMI', indonesian: 'Indeks Massa Tubuh', example: 'Your BMI indicates a healthy weight range.', indonesianExample: 'IMT Anda menunjukkan rentang berat badan yang sehat.', categoryId: 8 },
@@ -251,7 +223,6 @@ export const flashcards: Flashcard[] = [
   { id: 200, english: 'Intravenous', indonesian: 'Intravena', example: 'The patient received intravenous fluids at the hospital.', indonesianExample: 'Pasien menerima cairan intravena di rumah sakit.', categoryId: 8 },
   { id: 201, english: 'Vaccination', indonesian: 'Vaksinasi', example: 'Vaccination is the most effective way to prevent disease.', indonesianExample: 'Vaksinasi adalah cara paling efektif untuk mencegah penyakit.', categoryId: 8 },
 
-  // Sports
   { id: 202, english: 'Agility', indonesian: 'Kelincahan', example: 'Agility is crucial for soccer players.', indonesianExample: 'Kelincahan sangat penting untuk pemain sepak bola.', categoryId: 9 },
   { id: 203, english: 'Athlete', indonesian: 'Atlet', example: 'She is a professional athlete competing internationally.', indonesianExample: 'Dia adalah atlet profesional yang berkompetisi secara internasional.', categoryId: 9 },
   { id: 204, english: 'Championship', indonesian: 'Kejuaraan', example: 'The team won the championship last year.', indonesianExample: 'Tim memenangkan kejuaraan tahun lalu.', categoryId: 9 },
@@ -278,7 +249,6 @@ export const flashcards: Flashcard[] = [
   { id: 225, english: 'Spectator', indonesian: 'Penonton', example: 'Thousands of spectators filled the stadium.', indonesianExample: 'Ribuan penonton memenuhi stadion.', categoryId: 9 },
   { id: 226, english: 'Venue', indonesian: 'Tempat acara', example: 'The Olympic venue was built to host multiple events.', indonesianExample: 'Tempat acara Olimpiade dibangun untuk menjadi tuan rumah berbagai acara.', categoryId: 9 },
 
-  // Nature
   { id: 227, english: 'Atmosphere', indonesian: 'Atmosfer', example: 'The atmosphere protects Earth from harmful radiation.', indonesianExample: 'Atmosfer melindungi Bumi dari radiasi berbahaya.', categoryId: 10 },
   { id: 228, english: 'Biodiversity', indonesian: 'Keanekaragaman hayati', example: 'The rainforest has incredible biodiversity.', indonesianExample: 'Hutan hujan memiliki keanekaragaman hayati yang luar biasa.', categoryId: 10 },
   { id: 229, english: 'Climate', indonesian: 'Iklim', example: 'Climate change affects weather patterns globally.', indonesianExample: 'Perubahan iklim mempengaruhi pola cuaca secara global.', categoryId: 10 },
@@ -305,22 +275,3 @@ export const flashcards: Flashcard[] = [
   { id: 250, english: 'Altitude', indonesian: 'Ketinggian', example: 'At high altitude, breathing becomes more difficult.', indonesianExample: 'Di ketinggian tinggi, bernapas menjadi lebih sulit.', categoryId: 10 },
   { id: 251, english: 'Tide', indonesian: 'Pasang surut', example: 'The tide goes out in the morning, revealing tide pools.', indonesianExample: 'Air surut di pagi hari, memperlihatkan kolam pasang.', categoryId: 10 },
 ]
-
-export async function getCategoriesWithCount(): Promise<(Category & { _count: { cards: number } })[]> {
-  return categories.map((cat) => ({
-    ...cat,
-    _count: {
-      cards: flashcards.filter((fc) => fc.categoryId === cat.id).length,
-    },
-  }))
-}
-
-export async function getCardsByCategorySlug(slug: string): Promise<Flashcard[]> {
-  const cat = categories.find((c) => c.slug === slug)
-  if (!cat) return []
-  return flashcards.filter((fc) => fc.categoryId === cat.id)
-}
-
-export async function getAllCards(): Promise<Flashcard[]> {
-  return flashcards
-}
