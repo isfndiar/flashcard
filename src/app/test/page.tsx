@@ -59,7 +59,7 @@ export default function TestPage() {
   function answer(known: boolean) {
     if (animating || queue.length === 0) return
     const current = queue[0]
-    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700
+    const delay = 2000
     setAnimating(true)
     setFlipped(true)
     timer.current = window.setTimeout(() => {
