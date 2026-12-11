@@ -7,17 +7,23 @@ export function QuizCard({
   card,
   flipped,
   onFlip,
+  onFlipComplete,
+  disabled,
   position,
 }: {
   card: Flashcard
   flipped: boolean
   onFlip: () => void
+  onFlipComplete?: () => void
+  disabled?: boolean
   position: string
 }) {
   return (
     <FlipCard
       flipped={flipped}
       onFlip={onFlip}
+      onFlipComplete={onFlipComplete}
+      disabled={disabled}
       label={`${card.english} flashcard`}
       front={
         <div className="flex min-h-[20rem] flex-col justify-between rounded-2xl border border-border bg-card/70 p-6 md:p-10">

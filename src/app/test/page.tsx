@@ -23,12 +23,21 @@ export default function TestPage() {
   const [total, setTotal] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const timer = useRef<number | null>(null)
+  const advance = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     return () => {
       if (timer.current) window.clearTimeout(timer.current)
+      advance.current = null
     }
   }, [])
+
+  function handleFlipComplete() {
+    const next = advance.current
+    if (!next) return
+    advance.current = null
+    next()
+  }
 
   function startSession() {
     const cards = selected === "all" ? getAllCards() : getCardsByCategorySlug(selected)
@@ -37,6 +46,7 @@ export default function TestPage() {
       return
     }
     setError(null)
+    advance.current = null
     setQueue(shuffle(cards))
     setTotal(cards.length)
     setRemembered(0)
@@ -49,6 +59,7 @@ export default function TestPage() {
 
   function exitSession() {
     if (timer.current) window.clearTimeout(timer.current)
+    advance.current = null
     setStarted(false)
     setCompleted(false)
     setQueue([])
@@ -63,22 +74,24 @@ export default function TestPage() {
     setAnimating(true)
     setFlipped(true)
     timer.current = window.setTimeout(() => {
-      setFlipped(false)
-      if (known) {
-        const rest = queue.slice(1)
-        setRemembered((value) => value + 1)
-        setQueue(rest)
-        if (rest.length === 0) setCompleted(true)
-      } else {
-        setMissed((value) => value + 1)
-        setQueue([...queue.slice(1), current])
+      advance.current = () => {
+        if (known) {
+          const rest = queue.slice(1)
+          setRemembered((value) => value + 1)
+          setQueue(rest)
+          if (rest.length === 0) setCompleted(true)
+        } else {
+          setMissed((value) => value + 1)
+          setQueue([...queue.slice(1), current])
+        }
+        setAnimating(false)
       }
-      setAnimating(false)
+      setFlipped(false)
     }, delay)
   }
 
   useEffect(() => {
-    if (!started || completed) return
+    if (!started || completed || animating) return
     function onKeyDown(event: KeyboardEvent) {
       if (event.code !== "Space") return
       if (event.target instanceof HTMLElement && event.target.closest("button")) {
@@ -91,7 +104,7 @@ export default function TestPage() {
     return () => {
       window.removeEventListener("keydown", onKeyDown)
     }
-  }, [completed, started])
+  }, [animating, completed, started])
 
   if (!started) {
     return (
@@ -157,6 +170,8 @@ export default function TestPage() {
           card={card}
           flipped={flipped}
           onFlip={() => setFlipped((value) => !value)}
+          onFlipComplete={handleFlipComplete}
+          disabled={animating}
           position={`${queue.length} left`}
         />
       </div>
