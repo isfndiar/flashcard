@@ -58,7 +58,7 @@ export default function ExamPage() {
 
   function answer(known: boolean) {
     if (animating || !queue[index]) return
-    const delay = 2000
+    const delay = 1000
     setAnimating(true)
     setFlipped(true)
     timer.current = window.setTimeout(() => {

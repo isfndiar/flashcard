@@ -59,7 +59,7 @@ export default function TestPage() {
   function answer(known: boolean) {
     if (animating || queue.length === 0) return
     const current = queue[0]
-    const delay = 2000
+    const delay = 1000
     setAnimating(true)
     setFlipped(true)
     timer.current = window.setTimeout(() => {
